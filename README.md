@@ -1,58 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Web Service Wilayah (Laravel 13)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API Wilayah: Province, City, dan District.
+Tugas 1 & 2 Pemrograman Web Service.
 
-## About Laravel
+## Identitas
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Nama: **Muhammad Zakki Hamdani**
+- NIM: **24010110104**
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Perhitungan Nomor Provinsi
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Rumus: nomor provinsi = (dua digit terakhir NIM mod 38) + 1
 
-## Learning Laravel
+- NIM: 24010110104
+- Dua digit terakhir: 04
+- 4 mod 38 = 4
+- Nomor provinsi = 4 + 1 = **5**, yaitu **Jambi** (kode wilayah Kemendagri 15)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Data Seeder
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- Provinsi: Jambi (`JAMBI`)
+- Kota/kabupaten (4): Kabupaten Batang Hari (15.04), Kabupaten Muaro Jambi (15.05), Kota Jambi (15.71), Kota Sungai Penuh (15.72)
+- Kecamatan: 2 untuk setiap kota/kabupaten (total 8)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## Daftar Endpoint
 
-## Agentic Development
+Semua URL diawali `/api` dan dikirim dengan header `Accept: application/json`.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Endpoint City
 
-```bash
-composer require laravel/boost --dev
+| Method | URL | Keterangan | Status |
+|---|---|---|---|
+| GET | /cities | Daftar kota, paginasi 10 per halaman, urut berdasarkan `code` | 200 |
+| GET | /provinces/{province}/cities | Daftar kota di satu provinsi, paginasi dan urutan sama. Provinsi tidak ada: 404 | 200 / 404 |
+| GET | /cities/{city} | Detail kota beserta data induknya ( province ) | 200 / 404 |
+| POST | /cities | Tambah kota | 201 / 422 |
+| PUT / PATCH | /cities/{city} | PUT wajib lengkap, PATCH boleh sebagian (seperti Province) | 200 / 422 |
+| DELETE | /cities/{city} | Hapus kota (soft delete) | 204 / 409 |
 
-php artisan boost:install
-```
+Kota yang masih punya kecamatan tidak bisa dihapus: `409 City still has districts.`
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Endpoint District
 
-## Contributing
+| Method | URL | Keterangan | Status |
+|---|---|---|---|
+| GET | /districts | Daftar kecamatan, paginasi 10 per halaman, berdasarkan urut `code` | 200 |
+| GET | /cities/{city}/districts | Daftar kecamatan di satu kota, paginasi dan urutan sama. Kota tidak ada: 404 | 200 / 404 |
+| GET | /districts/{district} | Detail kecamatan beserta data induknya ( city ) | 200 / 404 |
+| POST | /districts | Tambah kecamatan | 201 / 422 |
+| PUT / PATCH | /districts/{district} | PUT wajib lengkap, PATCH boleh sebagian (seperti Province) | 200 / 422 |
+| DELETE | /districts/{district} | Hapus kecamatan (soft delete) | 204 |
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Bukti Uji Postman
 
-## Code of Conduct
+### Endpoint City
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### GET /api/cities (200)
+![GET cities](images/cities.png)
 
-## Security Vulnerabilities
+### GET /api/provinces/{province}/cities (200)
+![GET cities](images/province-3-cities.png)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### GET /api/cities/{city} (200)
+![GET cities](images/cities-3.png)
 
-## License
+### POST /api/cities (201)
+![GET cities](images/post-cities.png)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### PUT /api/cities/{city} (200)
+![GET cities](images/put-cities-3.png)
+
+### PUT /api/cities/{city} (204)
+![GET cities](images/delete-cities.png)
+
+### Endpoint District
+
+### GET /api/district (200)
+![GET cities](images/districts.png)
+
+### GET /api/cities/{city}/districts (200)
+![GET cities](images/cities-1-districts.png)
+
+### GET /api/districts/{district} (200)
+![GET cities](images/districts-1.png)
+
+### POST /api/districts (201)
+![GET cities](images/post-district.png)
+
+### PUT /api/districts/{district} (200)
+![GET cities](images/put-district.png)
+
+### POST /api/districts/{district} (204)
+![GET cities](images/delete-districts.png)
+
+
+
+
+
+
