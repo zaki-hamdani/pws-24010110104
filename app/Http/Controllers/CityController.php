@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\City;
+use App\Http\Requests\CityRequest;
+use App\Http\Resources\CityResource;
+use App\Models\Province;
 use Illuminate\Http\Request;
 
 class CityController extends Controller

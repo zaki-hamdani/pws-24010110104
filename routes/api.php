@@ -5,11 +5,13 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\Api\ProvinceController;
 use App\Http\Controllers\CityController;
+use App\Http\Controllers\DistrictController;
 
 Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
 Route::apiResource('province', ProvinceController::class);Route::get('provinces/{province}/cities', [CityController::class, 'byProvince']);
-
+Route::get('cities/{city}/districts', [DistrictController::class, 'byCity']);
 Route::apiResource('cities', CityController::class);
+Route::apiResource('districts', DistrictController::class);
