@@ -1,4 +1,4 @@
-# Web Service Wilayah (Laravel 13)
+# Tugas 1 dan 2
 
 REST API Wilayah: Province, City, dan District.
 Tugas 1 & 2 Pemrograman Web Service.
@@ -92,6 +92,82 @@ Kota yang masih punya kecamatan tidak bisa dihapus: `409 City still has district
 
 ### POST /api/districts/{district} (204)
 ![GET cities](images/delete-districts.png)
+
+
+# Tugas 3: JWT dan Hak Akses
+
+### Akun uji
+
+| Email | Password | Role |
+|---|---|---|
+| admin@example.com | admin123 | admin |
+| operator@example.com | operator123 | operator |
+| user@example.com | user123 | user |
+
+### Tabel hak akses
+
+| Endpoint | Tanpa token | user | operator | admin |
+|---|---|---|---|---|
+| GET semua endpoint provinces, cities, districts | 401 | 200 | 200 | 200 |
+| POST, PUT, PATCH, DELETE /api/provinces | 401 | 403 | 403 | boleh |
+| POST, PUT, PATCH, DELETE /api/cities dan /api/districts | 401 | 403 | boleh | boleh |
+| POST /api/cities/{id}/restore dan /api/districts/{id}/restore | 401 | 403 | 403 | boleh |
+
+Gate yang dipakai: `manage-provinces` (admin), `manage-regions` (admin dan operator), `restore-regions` (admin).
+
+### Restore
+
+| Keadaan | Status | Respons |
+|---|---|---|
+| Tanpa token / token tidak valid | 401 | `Unauthenticated.` |
+| Token user atau operator | 403 | `This action is unauthorized.` |
+| ID tidak ada, atau datanya tidak sedang terhapus | 404 | `Data not found.` |
+| City yang provinsinya sudah dihapus | 409 | `Province is deleted.` |
+| District yang kotanya sudah dihapus | 409 | `City is deleted.` |
+
+**Contoh restore berhasil** (`POST /api/cities/6/restore`, token admin), status 200:
+![GET cities](images/restore-city-admin.png)
+
+## Hasil Uji
+
+### GET /api/cities (401 - tanpa token)
+![GET cities](images/cities-tanpa-token.png)
+
+### GET /api/cities/1/districts (200 - akun user)
+![GET cities](images/cities-1-districts-token.png)
+
+### POST /api/cities (403)
+![GET cities](images/post-cities-.png)
+
+### POST /api/cities (201 - operator)
+![GET cities](images/post-cities-operator.png)
+
+### POST /api/cities (201 - operator)
+![GET cities](images/delete-cities-operator.png)
+
+### POST /api/provinces (403 - operator)
+![GET cities](images/post-provinces-operator.png)
+
+### POST /api/cities/5/restore (403 - operator)
+![GET cities](images/restore-city-operator.png)
+
+### POST /api/cities/5/restore (200 - admin)
+![GET cities](images/restore-city-admin.png)
+
+### POST /api/cities/5/restore (200 - admin)
+![GET cities](images/restore-lagi.png)
+
+### POST /api/provinces (201 - admin)
+![GET cities](images/post-province-admin.png)
+
+### POST /api/cities/4 (201 - admin)
+![GET cities](images/cities-4-admin.png)
+
+### POST /api/cities/6 (204 - admin)
+![GET cities](images/delete-cities-admin.png)
+
+### POST /api/provinces/4 (409 - admin)
+![GET cities](images/delete-province-city-ada.png)
 
 
 
