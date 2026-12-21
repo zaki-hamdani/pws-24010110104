@@ -51,4 +51,17 @@ class CityController extends Controller
 
         return response()->noContent();
     }
+
+    public function restore(int $id)
+    {
+        // 404 (Data not found.) jika id tidak ada atau datanya tidak sedang terhapus
+        $city = City::onlyTrashed()->findOrFail($id);
+
+        // Relasi province() otomatis mengabaikan provinsi yang sudah dihapus
+        abort_if($city->province()->doesntExist(), 409, 'Province is deleted.');
+
+        $city->restore();
+
+        return new CityResource($city);
+    }
 }
