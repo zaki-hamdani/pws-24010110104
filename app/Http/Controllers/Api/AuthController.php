@@ -10,6 +10,13 @@ use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
+    /**
+     * Login
+     *
+     * Endpoint publik, tidak perlu Bearer token.
+     *
+     * @unauthenticated
+     */
     public function login(LoginRequest $request)
     {
         $token = auth('api')->attempt($request->validated());
@@ -27,6 +34,13 @@ class AuthController extends Controller
         return new UserResource($request->user());
     }
     
+    /**
+     * Perbarui token
+     *
+     * Endpoint publik, tidak perlu Bearer token.
+     *
+     * @unauthenticated
+     */
     public function refresh()
     {
         return $this->tokenResponse(auth('api')->refresh());

@@ -9,9 +9,7 @@ use App\Models\Province;
 
 class ProvinceSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    use WithoutModelEvents;
     public function run(): void
     {
         Province::create([

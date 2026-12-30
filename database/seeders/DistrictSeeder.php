@@ -8,6 +8,7 @@ use Illuminate\Database\Seeder;
 
 class DistrictSeeder extends Seeder
 {
+    use WithoutModelEvents;
     public function run(): void
     {
         $data = [

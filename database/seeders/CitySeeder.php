@@ -10,9 +10,7 @@ use Illuminate\Database\Seeder;
 
 class CitySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
+    use WithoutModelEvents;
     public function run(): void
     {
         $province = Province::where('code', '15')->firstOrFail();
