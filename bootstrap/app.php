@@ -5,7 +5,7 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpKernel\Exception\HttpExceptionInterace;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tymon\JWTAuth\Exceptions\JWTException;
 
@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->api(prepend: [\App\Http\Middleware\LogApiRequest::class]);
+
         // API tidak punya halaman login: tamu cukup dibalas 401, bukan di redirect
         $middleware->redirectGuestsTo(
             fn (Request $request) => $request->is('api/*') ? null : '/login'
@@ -27,11 +29,11 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->render(function (HttpExceptionInterace $e, Request $request){
+        $exceptions->render(function (HttpExceptionInterface $e, Request $request){
             if ($request->is('api/*')) {
                 $message = match (true) {
                     $e->getPrevious() instanceof ModelNotFoundException => "Data not found",
-                    $e instanceof NotFoundException => "Endpoint not found",
+                    $e instanceof NotFoundHttpException => "Endpoint not found",
                     default => $e->getMessage()
                 };
 
